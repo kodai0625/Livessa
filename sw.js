@@ -2,15 +2,17 @@
    ・いつもサーバーを先に見に行き、取れたときだけ控えを入れ替えます（つながらないときは控えを出す）
    ・res.ok を必ず見ます。見ないと、エラー画面そのものを控えてしまいます
    ・GitHub が落ちていて 500 などが返ったときも、控えがあれば控えを出します */
-var VERSION = 'lv-1c6a56ad';
+var VERSION = 'lv-d8d170d8';
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
 });
 
+// ★古い控えを消すのは自分の分（lv- で始まるもの）だけ。kodai0625.github.io には個人のアプリが並んでいて、
+//   控えの置き場（Cache Storage）は全部で共有。前は、よそのアプリの控えまで消していた（2026-12-01 に直した）
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { return k === VERSION ? null : caches.delete(k); }));
+    return Promise.all(keys.map(function (k) { return k.indexOf('lv-') === 0 && k !== VERSION ? caches.delete(k) : null; }));
   }).then(function () { return self.clients.claim(); }));
 });
 
